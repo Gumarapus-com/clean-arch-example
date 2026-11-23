@@ -1,0 +1,21 @@
+package domain
+
+import (
+	"golang.org/x/crypto/bcrypt"
+)
+
+type User struct {
+	Id       int
+	Email    string `json:"email"`
+	Password string `json:"-"`
+	FullName string `json:"fullname"`
+}
+
+func (u *User) CheckPassword(password string) bool {
+	if u.Password == "" || password == "" {
+		return false
+	} else if err := bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(password)); err != nil {
+		return false
+	}
+	return true
+}

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"clean_arch_starter/pkg/domain"
+	"clean_arch_starter/internal/domain"
 )
 
 // Must implement internal/domain/todo.go:TodoListRepository
@@ -19,8 +19,8 @@ func NewTodoListRepository(db *sql.DB) *todoListRepository {
 	return &todoListRepository{db: db}
 }
 
-func (repo *todoListRepository) Save(ctx context.Context, todo *domain.TodoList) error {
-	result, err := repo.db.Exec("INSERT INTO todo_list (title, text) VALUES (?, ?)", todo.Title, todo.Text)
+func (repo *todoListRepository) Create(ctx context.Context, todo *domain.Todo) error {
+	result, err := repo.db.Exec("INSERT INTO todo_list (title, text, user_id) VALUES (?, ?, ?)", todo.Title, todo.Text, todo.UserID)
 	if err != nil {
 		return fmt.Errorf("DB transaction error: %w", err)
 	}
@@ -30,16 +30,14 @@ func (repo *todoListRepository) Save(ctx context.Context, todo *domain.TodoList)
 		return fmt.Errorf("DB transaction error: %w", err)
 	}
 
-	todo.Id = resultId
+	todo.Id = int(resultId)
 	return nil
 }
 
-func (repo *todoListRepository) GetOne(ctx context.Context, todoId int64) (*domain.TodoList, error) {
+func (repo *todoListRepository) GetOne(ctx context.Context, todoId int64) (*domain.Todo, error) {
 	rows := repo.db.QueryRow("SELECT * FROM todo_list WHERE id=? LIMIT 1", todoId)
-	// if err != nil {
-	// 	return nil, fmt.Errorf("DB transaction error: %w", err)
-	// }
-	todo := domain.TodoList{}
+
+	todo := domain.Todo{}
 	err := rows.Scan(
 		&todo.Id,
 		&todo.Title,
@@ -47,10 +45,11 @@ func (repo *todoListRepository) GetOne(ctx context.Context, todoId int64) (*doma
 		&todo.CreateTime,
 		&todo.Done,
 		&todo.DoneTime,
+		&todo.UserID,
 	)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, errors.New("Not found")
+			return nil, domain.ErrNotFound
 		} else {
 			return nil, err
 		}
@@ -59,8 +58,8 @@ func (repo *todoListRepository) GetOne(ctx context.Context, todoId int64) (*doma
 	return &todo, nil
 }
 
-func (repo *todoListRepository) GetAll(ctx context.Context) ([]*domain.TodoList, error) {
-	result := []*domain.TodoList{}
+func (repo *todoListRepository) GetAll(ctx context.Context) ([]*domain.Todo, error) {
+	result := []*domain.Todo{}
 
 	// rows, err := repo.db.Query("SELECT title, text, create_time, done, done_time FROM todo_list")
 	rows, err := repo.db.Query("SELECT * FROM todo_list")
@@ -70,7 +69,7 @@ func (repo *todoListRepository) GetAll(ctx context.Context) ([]*domain.TodoList,
 	defer rows.Close()
 
 	for rows.Next() {
-		todo := &domain.TodoList{}
+		todo := &domain.Todo{}
 		err := rows.Scan(
 			&todo.Id,
 			&todo.Title,
@@ -78,6 +77,7 @@ func (repo *todoListRepository) GetAll(ctx context.Context) ([]*domain.TodoList,
 			&todo.CreateTime,
 			&todo.Done,
 			&todo.DoneTime,
+			&todo.UserID,
 		)
 		if err != nil {
 			return result, err
@@ -87,14 +87,25 @@ func (repo *todoListRepository) GetAll(ctx context.Context) ([]*domain.TodoList,
 	return result, nil
 }
 
-func (repo *todoListRepository) SetAsDone(ctx context.Context, todoId int64) error {
-	_, err := repo.db.Exec(
+func (repo *todoListRepository) SetAsDone(ctx context.Context, todoId int) error {
+	result, err := repo.db.Exec(
 		"UPDATE todo_list SET done = 1, done_time = ? WHERE id = ?",
 		time.Now(),
 		todoId,
 	)
 	if err != nil {
 		return fmt.Errorf("DB transaction error: %w", err)
+	}
+
+	n, err := result.RowsAffected()
+	if err != nil {
+		if errors.Is(sql.ErrNoRows, err) {
+			return domain.ErrNotFound
+		}
+		return fmt.Errorf("rows affected: %w", err)
+	}
+	if n == 0 {
+		return domain.ErrNotFound
 	}
 	return nil
 }

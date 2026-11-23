@@ -3,10 +3,9 @@ package sqlite
 import (
 	"context"
 	"database/sql"
-	"errors"
 	"fmt"
 
-	"clean_arch_starter/pkg/domain"
+	"clean_arch_starter/internal/domain"
 )
 
 // Must implement internal/domain/user.go:UserRepository
@@ -27,7 +26,7 @@ func (repo *userRepository) GetByEmail(ctx context.Context, email string) (*doma
 	user := &domain.User{}
 	if err := rows.Scan(&user.Id, &user.Email, &user.Password, &user.FullName); err != nil {
 		if err == sql.ErrNoRows {
-			return nil, errors.New("Not found")
+			return nil, domain.ErrNotFound
 		} else {
 			return nil, err
 		}
@@ -59,7 +58,7 @@ func (repo *userRepository) GetAll(ctx context.Context) ([]*domain.User, error) 
 	return users, nil
 }
 
-func (repo *userRepository) Save(ctx context.Context, user *domain.User) error {
+func (repo *userRepository) Create(ctx context.Context, user *domain.User) error {
 	query := "INSERT INTO user (email, password, fullname) VALUES (?, ?, ?)"
 	result, err := repo.db.Exec(query, user.Email, user.Password, user.FullName)
 	if err != nil {
@@ -71,6 +70,6 @@ func (repo *userRepository) Save(ctx context.Context, user *domain.User) error {
 		return fmt.Errorf("DB transaction error: %w", err)
 	}
 
-	user.Id = resultId
+	user.Id = int(resultId)
 	return nil
 }

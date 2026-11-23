@@ -5,26 +5,27 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"clean_arch_starter/pkg/domain"
+	"clean_arch_starter/internal/domain"
+	"clean_arch_starter/internal/repository"
 )
 
 type CreateUserInput struct {
-	Email    string
-	Password string
-	FullName string
+	Email    string `json:"email"`
+	Password string `json:"password"`
+	FullName string `json:"fullname"`
 }
 
 type UserService interface {
 	CreateUser(context.Context, CreateUserInput) (*domain.User, error)
+	GetUserById(context.Context, int) (*domain.User, error)
 	GetUserByEmail(context.Context, string) (*domain.User, error)
-	GetAllUser(context.Context) ([]*domain.User, error)
 }
 
 type userService struct {
-	repo domain.UserRepository
+	repo repository.UserRepository
 }
 
-func NewUserService(ctx context.Context, repo domain.UserRepository) *userService {
+func NewUserService(ctx context.Context, repo repository.UserRepository) *userService {
 	return &userService{repo: repo}
 }
 
@@ -38,16 +39,16 @@ func (srv *userService) CreateUser(ctx context.Context, input CreateUserInput) (
 		Password: string(hash),
 		FullName: input.FullName,
 	}
-	err = srv.repo.Save(ctx, &user)
+	err = srv.repo.Create(ctx, &user)
 	return &user, err
+}
+
+func (srv *userService) GetUserById(ctx context.Context, userId int) (*domain.User, error) {
+	user, err := srv.repo.GetById(ctx, userId)
+	return user, err
 }
 
 func (srv *userService) GetUserByEmail(ctx context.Context, email string) (*domain.User, error) {
 	user, err := srv.repo.GetByEmail(ctx, email)
 	return user, err
-}
-
-func (srv *userService) GetAllUser(ctx context.Context) ([]*domain.User, error) {
-	users, err := srv.repo.GetAll(ctx)
-	return users, err
 }
