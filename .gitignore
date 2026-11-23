@@ -35,4 +35,5 @@ temp/
 *.db
 *.sqlite
 *.sqlite3
+grpc_gen.sh
 NOTE.md
