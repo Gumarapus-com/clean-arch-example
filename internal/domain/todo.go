@@ -11,5 +11,5 @@ type Todo struct {
 	CreateTime time.Time  `json:"create_time"`
 	Done       bool       `json:"done"`
 	DoneTime   *time.Time `json:"done_time"`
-	UserID     int        `json:"user_id"`
+	UserID     int        `json:"-"`
 }

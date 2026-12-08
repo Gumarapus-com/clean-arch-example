@@ -22,10 +22,10 @@ type TodoService interface {
 }
 
 type todoService struct {
-	repo repository.TodoListRepository
+	repo repository.TodoRepository
 }
 
-func NewTodoService(ctx context.Context, repo repository.TodoListRepository) *todoService {
+func NewTodoService(repo repository.TodoRepository) *todoService {
 	return &todoService{repo: repo}
 }
 

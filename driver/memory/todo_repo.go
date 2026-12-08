@@ -1,14 +1,16 @@
 package memory
 
 import (
-	"clean_arch_starter/driver"
-	"clean_arch_starter/internal/domain"
 	"context"
 	"maps"
 	"slices"
 	"time"
+
+	"clean_arch_starter/driver"
+	"clean_arch_starter/internal/domain"
 )
 
+// Must implement internal/domain/user.go:TodoRepository
 type todoListRepository struct {
 	storage *driver.MemoryStorage
 }
@@ -30,7 +32,8 @@ func (repo *todoListRepository) Create(ctx context.Context, todo *domain.Todo) e
 		lastId = mapIds[len(mapIds)-1]
 	}
 
-	repo.storage.Todo[lastId+1] = todo
+	todo.Id = lastId + 1
+	repo.storage.Todo[todo.Id] = todo
 
 	return nil
 }
@@ -69,9 +72,13 @@ func (repo *todoListRepository) SetAsDone(ctx context.Context, todoId int) error
 
 	for _, todo := range repo.storage.Todo {
 		if todo.Id == todoId {
+			if todo.Done {
+				return domain.ErrTodoAlreadyDone
+			}
 			todo.Done = true
 			now := time.Now()
 			todo.DoneTime = &now
+			return nil
 		}
 	}
 

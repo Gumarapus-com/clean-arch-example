@@ -7,13 +7,13 @@ import (
 )
 
 type ApiKey struct {
-	Id         int        `json:"id"`
+	Id         int        `json:"-"`
 	Apikey     string     `json:"apikey"`
 	CreateTime time.Time  `json:"create_time"`
 	ExpireTime *time.Time `json:"expire_time"`
 	IsRevoked  bool       `json:"is_revoked"`
 	RevokeTime *time.Time `json:"revoke_time"`
-	UserID     int        `json:"user_id"`
+	UserID     int        `json:"-"`
 }
 
 func generateApiKey() string {

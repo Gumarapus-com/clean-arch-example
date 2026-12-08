@@ -5,7 +5,7 @@ import (
 )
 
 type User struct {
-	Id       int
+	Id       int    `json:"-"`
 	Email    string `json:"email"`
 	Password string `json:"-"`
 	FullName string `json:"fullname"`

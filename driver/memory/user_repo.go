@@ -1,12 +1,13 @@
 package memory
 
 import (
+	"context"
+
 	"clean_arch_starter/driver"
 	"clean_arch_starter/internal/domain"
-	"clean_arch_starter/internal/repository"
-	"context"
 )
 
+// Must implement internal/domain/user.go:UserRepository
 type userRepository struct {
 	storage *driver.MemoryStorage
 }
@@ -26,23 +27,16 @@ func (repo *userRepository) Create(ctx context.Context, user *domain.User) error
 	repo.storage.Mu.Lock()
 	defer repo.storage.Mu.Unlock()
 
-	// mapIds := slices.Collect(maps.Keys(repo.storage.User))
-	// if len(mapIds) == 0 {
-	// 	lastId = 0
-	// } else {
-	// 	slices.Sort(mapIds)
-	// 	lastId = mapIds[len(mapIds)-1]
-	// }
-
 	lastId := 0
 	for id, u := range repo.storage.User {
 		if u.Email == user.Email {
-			return repository.ErrDuplicateData
+			return domain.ErrDuplicateEmail
 		}
 		lastId = id
 	}
 
-	repo.storage.User[lastId+1] = user
+	user.Id = lastId + 1
+	repo.storage.User[user.Id] = user
 
 	return nil
 }

@@ -3,7 +3,16 @@ package domain
 import "errors"
 
 var (
-	ErrInternalServer     = errors.New("Internal server error")
-	ErrInvalidCredentials = errors.New("Invalid credentials")
-	ErrNotFound           = errors.New("Not found")
+	ErrInternalServer     = errors.New("internal server error")
+	ErrInvalidCredentials = errors.New("invalid credentials")
+	ErrNotFound           = errors.New("not found")
+
+	// Apikey
+	ErrAuthenticationFailed = errors.New("authentication failed")
+
+	// Todo
+	ErrTodoAlreadyDone = errors.New("todo task has already been done")
+
+	// User
+	ErrDuplicateEmail = errors.New("duplicate email error")
 )

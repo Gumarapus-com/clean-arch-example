@@ -25,18 +25,18 @@ type userService struct {
 	repo repository.UserRepository
 }
 
-func NewUserService(ctx context.Context, repo repository.UserRepository) *userService {
+func NewUserService(repo repository.UserRepository) *userService {
 	return &userService{repo: repo}
 }
 
 func (srv *userService) CreateUser(ctx context.Context, input CreateUserInput) (*domain.User, error) {
-	hash, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
+	password_hash, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err
 	}
 	user := domain.User{
 		Email:    input.Email,
-		Password: string(hash),
+		Password: string(password_hash),
 		FullName: input.FullName,
 	}
 	err = srv.repo.Create(ctx, &user)

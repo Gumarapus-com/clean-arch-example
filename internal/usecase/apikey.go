@@ -28,7 +28,6 @@ type apikeyService struct {
 }
 
 func NewApikeyService(
-	ctx context.Context,
 	repo repository.ApiKeyRepository,
 	userRepo repository.UserRepository,
 ) *apikeyService {
@@ -38,10 +37,10 @@ func NewApikeyService(
 func (srv *apikeyService) Authenticate(ctx context.Context, apikeyStr string) (*domain.ApiKey, error) {
 	apikey, err := srv.repo.GetOne(ctx, apikeyStr)
 	if err != nil {
-		return nil, ErrAuthenticationFailed
+		return nil, domain.ErrAuthenticationFailed
 	}
 	if apikey == nil {
-		return nil, ErrAuthenticationFailed
+		return nil, domain.ErrAuthenticationFailed
 	}
 	return apikey, nil
 }

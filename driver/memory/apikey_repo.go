@@ -10,6 +10,7 @@ import (
 	"clean_arch_starter/internal/domain"
 )
 
+// Must implement internal/domain/user.go:ApiKeyRepository
 type apikeyRepository struct {
 	storage *driver.MemoryStorage
 }
@@ -31,7 +32,8 @@ func (repo *apikeyRepository) Create(ctx context.Context, apikey *domain.ApiKey)
 		lastId = apikeyIds[len(apikeyIds)-1]
 	}
 
-	repo.storage.ApiKey[lastId+1] = apikey
+	apikey.Id = lastId + 1
+	repo.storage.ApiKey[apikey.Id] = apikey
 
 	return nil
 }

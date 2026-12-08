@@ -8,8 +8,11 @@ import (
 
 type MemoryStorage struct {
 	Mu     *sync.Mutex
+	// Map of ApiKey.Id -> ApiKey
 	ApiKey map[int]*domain.ApiKey
+	// Map of Todo.Id -> Todo
 	Todo   map[int]*domain.Todo
+	// Map of User.Id -> User
 	User   map[int]*domain.User
 }
 

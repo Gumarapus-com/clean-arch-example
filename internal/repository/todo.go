@@ -1,12 +1,13 @@
 package repository
 
 import (
-	"clean_arch_starter/internal/domain"
 	"context"
+
+	"clean_arch_starter/internal/domain"
 )
 
 // This interface should be implemented by infrastructure repository
-type TodoListRepository interface {
+type TodoRepository interface {
 	// Create new TodoList
 	Create(context.Context, *domain.Todo) error
 	// Get a TodoList
