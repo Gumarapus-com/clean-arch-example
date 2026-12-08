@@ -31,6 +31,9 @@ go.work.sum
 .idea/
 .vscode/
 .zed/
+
+# Custom
+cmd/coba/
 temp/
 *.db
 *.sqlite
