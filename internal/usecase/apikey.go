@@ -14,10 +14,10 @@ type LoginInput struct {
 }
 
 type ApiKeyService interface {
-	// Authenticate using apikey
-	Authenticate(context.Context, string) (*domain.ApiKey, error)
 	// Generate apikey by user's email and password
 	Create(context.Context, int) (*domain.ApiKey, error)
+	// Authenticate using apikey
+	Authenticate(context.Context, string) (*domain.ApiKey, error)
 	// Revoke an apikey
 	Revoke(context.Context, *domain.ApiKey) error
 }
@@ -34,6 +34,17 @@ func NewApikeyService(
 	return &apikeyService{repo: repo, userRepo: userRepo}
 }
 
+// Generate apikey for the user
+func (srv *apikeyService) Create(ctx context.Context, userId int) (*domain.ApiKey, error) {
+	apikey := domain.NewApiKey(userId)
+	if err := srv.repo.Create(ctx, apikey); err != nil {
+		return nil, domain.ErrInternalServer
+	}
+
+	return apikey, nil
+}
+
+// Get and validate the apikey
 func (srv *apikeyService) Authenticate(ctx context.Context, apikeyStr string) (*domain.ApiKey, error) {
 	apikey, err := srv.repo.GetOne(ctx, apikeyStr)
 	if err != nil {
@@ -45,15 +56,7 @@ func (srv *apikeyService) Authenticate(ctx context.Context, apikeyStr string) (*
 	return apikey, nil
 }
 
-func (srv *apikeyService) Create(ctx context.Context, userId int) (*domain.ApiKey, error) {
-	apikey := domain.NewApiKey(userId)
-	if err := srv.repo.Create(ctx, apikey); err != nil {
-		return nil, domain.ErrInternalServer
-	}
-
-	return apikey, nil
-}
-
+// Set the apikey as revoked
 func (srv *apikeyService) Revoke(ctx context.Context, apikey *domain.ApiKey) error {
 	if err := srv.repo.Revoke(ctx, apikey); err != nil {
 		return domain.ErrInternalServer

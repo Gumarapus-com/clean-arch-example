@@ -3,7 +3,7 @@ package driver
 import (
 	"database/sql"
 
-	// We are using sqlite
+	// load sqlite
 	_ "github.com/mattn/go-sqlite3"
 )
 

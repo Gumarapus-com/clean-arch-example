@@ -7,10 +7,9 @@ import (
 )
 
 type UserRepository interface {
-	// Create new User
 	Create(context.Context, *domain.User) error
 	// Get a single user by Id
 	GetById(context.Context, int) (*domain.User, error)
-	// Get a single user by the email
+	// Get a single user by email
 	GetByEmail(context.Context, string) (*domain.User, error)
 }

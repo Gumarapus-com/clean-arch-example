@@ -11,6 +11,7 @@ type User struct {
 	FullName string `json:"fullname"`
 }
 
+// Check input password againts stored hashed password
 func (u *User) CheckPassword(password string) bool {
 	if u.Password == "" || password == "" {
 		return false

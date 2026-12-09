@@ -7,12 +7,9 @@ import (
 )
 
 type ApiKeyRepository interface {
-	// Create new TodoList
 	Create(context.Context, *domain.ApiKey) error
-
-	// Get an ApiKey data by apikey string
+	// Get one by Apikey string
 	GetOne(context.Context, string) (*domain.ApiKey, error)
-
 	// Set the ApiKey as revoked
 	Revoke(context.Context, *domain.ApiKey) error
 }

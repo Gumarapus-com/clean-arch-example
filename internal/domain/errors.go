@@ -3,6 +3,7 @@ package domain
 import "errors"
 
 var (
+	// Commin errors
 	ErrInternalServer     = errors.New("internal server error")
 	ErrInvalidCredentials = errors.New("invalid credentials")
 	ErrNotFound           = errors.New("not found")
