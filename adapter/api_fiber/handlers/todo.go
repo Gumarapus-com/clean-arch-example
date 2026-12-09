@@ -47,7 +47,7 @@ func CreateTodo(deps UseCasesDependencies) func(fiber.Ctx) error {
 		}
 
 		ctx.Status(201).JSON(presenter.Response{
-			Message: "Todo list",
+			Message: "Create todo",
 			Success: true,
 			Data:    todo,
 		})
@@ -74,7 +74,7 @@ func GetTodo(deps UseCasesDependencies) func(fiber.Ctx) error {
 		}
 
 		ctx.Status(200).JSON(presenter.Response{
-			Message: "Todo list",
+			Message: "Todo",
 			Success: true,
 			Data:    todo,
 		})
@@ -120,7 +120,7 @@ func SetAsDone(deps UseCasesDependencies) func(fiber.Ctx) error {
 		}
 
 		ctx.Status(201).JSON(presenter.Response{
-			Message: "Todo list",
+			Message: "Todo marked as done",
 			Success: true,
 			Data:    todo,
 		})

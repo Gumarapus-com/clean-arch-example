@@ -9,6 +9,8 @@ import (
 
 	api "clean_arch_starter/adapter/api_nethttp"
 	"clean_arch_starter/driver"
+
+	// "clean_arch_starter/driver/db"
 	"clean_arch_starter/driver/memory"
 	"clean_arch_starter/internal/usecase"
 )
@@ -19,8 +21,10 @@ func main() {
 	defer close(done)
 	signal.Notify(done, syscall.SIGINT, syscall.SIGTERM)
 
-	// todoRepo := sqlite.NewTodoListRepository(db)
-	// userRepo := sqlite.NewUserRepository(db)
+	// dbDriver := driver.NewDB("sqlite3", "sqlite.db")
+	// apikeyRepo := db.NewApikeyRepository(dbDriver)
+	// userRepo := db.NewUserRepository(dbDriver)
+	// todoRepo := db.NewTodoRepository(dbDriver)
 
 	memorytorage := driver.NewMemoryStorage()
 	userRepo := memory.NewUserRepository(memorytorage)
